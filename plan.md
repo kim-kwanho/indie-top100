@@ -59,6 +59,12 @@ MIDI 변환이 밴드 음원에서 불안정하면 그 경로는 버리고 libro
 
 작업은 기능별 `.py` 모듈 또는 별도 노트북으로 나눈다. 노트북 하나를 둘이 동시에 고치지 않는다.
 
+## 역할
+
+51–100위 librosa 특징은 김관호가 `feat/librosa-51-100`에서 뽑는다. 저장소에는 `data/features_librosa_51_100.csv`만 올린다. 1–50위와 그 밖 담당은 아직 없다.
+
+음원 원본은 GitHub에 올리지 않는다. 팀 공유 위치는 Google Drive 폴더 [indie-top100 audio](https://drive.google.com/drive/folders/1z-rfdb1jnYziGA6kTZAYu-e1DWyJVyDI)다. 파일명은 `{melon_song_id}.mp3`(또는 wav, flac)다. 로컬 작업 사본은 `audio/`에 두고, 그 폴더는 `.gitignore`에 있다.
+
 ## 일정
 
 2026-10-29에 시작한다.
@@ -84,6 +90,5 @@ MIDI 변환이 밴드 음원에서 불안정하면 그 경로는 버리고 libro
 
 ## 아직 비어 있는 것
 
-- 역할 분배
-- 2026년 9월 인디 월간 100곡의 곡명·가수·순위 표
+- 1–50위와 그 밖 역할
 - GitHub Pages 주소. 배포는 저장소가 갖춰진 뒤에 한다
