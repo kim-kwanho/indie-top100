@@ -61,7 +61,7 @@ MIDI 변환이 밴드 음원에서 불안정하면 그 경로는 버리고 libro
 
 ## 역할
 
-51–100위 librosa 특징은 김관호가 `feat/librosa-51-100`에서 뽑는다. 저장소에는 `data/features_librosa_51_100.csv`만 올린다. 1–50위와 그 밖 담당은 아직 없다.
+51–100위 librosa 특징은 김관호가 `feat/librosa-51-100`에서 완료했다. 저장소에는 `data/features_librosa_51_100.csv`만 올린다. 1–50위 librosa 특징은 주재찬이 `feat/librosa-1-50`에서 담당한다. 결과는 `data/features_librosa_1_50.csv`로 분리하고, 기존 51–100위 코드와 결과는 수정하지 않는다. 그 밖 역할은 아직 확정하지 않는다.
 
 음원 원본은 GitHub에 올리지 않는다. 팀 공유 위치는 Google Drive 폴더 [indie-top100 audio](https://drive.google.com/drive/folders/1z-rfdb1jnYziGA6kTZAYu-e1DWyJVyDI)다. 파일명은 `{melon_song_id}.mp3`(또는 wav, flac)다. 로컬 작업 사본은 `audio/`에 두고, 그 폴더는 `.gitignore`에 있다.
 
@@ -90,5 +90,5 @@ MIDI 변환이 밴드 음원에서 불안정하면 그 경로는 버리고 libro
 
 ## 아직 비어 있는 것
 
-- 1–50위와 그 밖 역할
+- 1–50위와 51–100위 librosa 추출 이외의 역할
 - GitHub Pages 주소. 배포는 저장소가 갖춰진 뒤에 한다
