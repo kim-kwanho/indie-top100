@@ -1,0 +1,180 @@
+{
+  "rows": 100,
+  "input_columns": [
+    "rank",
+    "title",
+    "artist",
+    "melon_song_id",
+    "audio_file",
+    "duration_sec",
+    "tempo_bpm",
+    "rms_mean",
+    "rms_std",
+    "spectral_centroid_mean",
+    "spectral_bandwidth_mean",
+    "zcr_mean",
+    "highlight_start_sec",
+    "highlight_energy",
+    "highlight_repeat",
+    "chroma_0",
+    "chroma_1",
+    "chroma_2",
+    "chroma_3",
+    "chroma_4",
+    "chroma_5",
+    "chroma_6",
+    "chroma_7",
+    "chroma_8",
+    "chroma_9",
+    "chroma_10",
+    "chroma_11"
+  ],
+  "base_features": [
+    "tempo_bpm",
+    "rms_mean",
+    "rms_std",
+    "spectral_centroid_mean",
+    "spectral_bandwidth_mean",
+    "zcr_mean"
+  ],
+  "chroma_features": [
+    "chroma_0",
+    "chroma_1",
+    "chroma_2",
+    "chroma_3",
+    "chroma_4",
+    "chroma_5",
+    "chroma_6",
+    "chroma_7",
+    "chroma_8",
+    "chroma_9",
+    "chroma_10",
+    "chroma_11"
+  ],
+  "reduced_features": [
+    "tempo_bpm",
+    "rms_mean",
+    "rms_std",
+    "spectral_centroid_mean"
+  ],
+  "outlier_flags_retained": 11,
+  "feature_skew": {
+    "tempo_bpm": -0.13535047925096377,
+    "rms_mean": -0.4177036476208595,
+    "rms_std": -0.4612895424418526,
+    "spectral_centroid_mean": -0.30418099828654366,
+    "spectral_bandwidth_mean": -0.6489275535443771,
+    "zcr_mean": 0.06379594704925816
+  },
+  "pca_explained_variance_ratio": {
+    "base": [
+      0.45927987327183617,
+      0.2802762533334716
+    ],
+    "base_plus_chroma": [
+      0.29345027027028797,
+      0.14628605952257517
+    ]
+  },
+  "cluster_scan": {
+    "base": [
+      {
+        "k": 2,
+        "mean_silhouette": 0.2584332342573008,
+        "min_silhouette": 0.2584332342573008,
+        "mean_ARI_across_seeds": 1.0
+      },
+      {
+        "k": 3,
+        "mean_silhouette": 0.2828025747472008,
+        "min_silhouette": 0.2828025747472008,
+        "mean_ARI_across_seeds": 1.0
+      },
+      {
+        "k": 4,
+        "mean_silhouette": 0.22062309087919624,
+        "min_silhouette": 0.2174330243016959,
+        "mean_ARI_across_seeds": 0.9298152504694105
+      },
+      {
+        "k": 5,
+        "mean_silhouette": 0.25098897630327527,
+        "min_silhouette": 0.25097642685049826,
+        "mean_ARI_across_seeds": 0.9890520877336936
+      },
+      {
+        "k": 6,
+        "mean_silhouette": 0.23221193043774996,
+        "min_silhouette": 0.22805565030716451,
+        "mean_ARI_across_seeds": 0.8798818995925292
+      }
+    ],
+    "base_plus_chroma": [
+      {
+        "k": 2,
+        "mean_silhouette": 0.16994625488815113,
+        "min_silhouette": 0.16994625488815113,
+        "mean_ARI_across_seeds": 1.0
+      },
+      {
+        "k": 3,
+        "mean_silhouette": 0.15908124010050417,
+        "min_silhouette": 0.15820730326691534,
+        "mean_ARI_across_seeds": 0.9184091189586343
+      },
+      {
+        "k": 4,
+        "mean_silhouette": 0.12862211453322253,
+        "min_silhouette": 0.12775550795532145,
+        "mean_ARI_across_seeds": 0.9271661920622073
+      },
+      {
+        "k": 5,
+        "mean_silhouette": 0.13664690001334728,
+        "min_silhouette": 0.13207733827096535,
+        "mean_ARI_across_seeds": 0.7089113822033322
+      },
+      {
+        "k": 6,
+        "mean_silhouette": 0.12777561309713611,
+        "min_silhouette": 0.12009290928234685,
+        "mean_ARI_across_seeds": 0.5781969433101579
+      }
+    ],
+    "reduced_correlated_features": [
+      {
+        "k": 2,
+        "mean_silhouette": 0.288942212166699,
+        "min_silhouette": 0.2875434923894421,
+        "mean_ARI_across_seeds": 0.9674074074074074
+      },
+      {
+        "k": 3,
+        "mean_silhouette": 0.25987928027081625,
+        "min_silhouette": 0.2486137852035281,
+        "mean_ARI_across_seeds": 0.9224156858169451
+      },
+      {
+        "k": 4,
+        "mean_silhouette": 0.24866208145337546,
+        "min_silhouette": 0.24844448491802787,
+        "mean_ARI_across_seeds": 0.989764075767362
+      },
+      {
+        "k": 5,
+        "mean_silhouette": 0.2466150507350096,
+        "min_silhouette": 0.24291405136343822,
+        "mean_ARI_across_seeds": 0.7928968395173888
+      },
+      {
+        "k": 6,
+        "mean_silhouette": 0.251713105130475,
+        "min_silhouette": 0.2499362709156911,
+        "mean_ARI_across_seeds": 0.92694142182179
+      }
+    ]
+  },
+  "scale": "StandardScaler fitted once to all 100 songs, each family separately",
+  "combined_distance": "base z / sqrt(6), chroma z / sqrt(12)",
+  "caution": "PCA and clustering are exploratory; chart rank was excluded from distance."
+}

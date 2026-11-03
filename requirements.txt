@@ -2,3 +2,5 @@ librosa
 numpy
 pandas
 soundfile
+scikit-learn
+matplotlib
