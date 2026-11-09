@@ -1,0 +1,12 @@
+﻿rank,melon_song_id,column,value,reason
+88,35739509,spectral_centroid_mean,841.3144443594024,"Outside 1.5×IQR; review only, retained"
+40,8036156,spectral_bandwidth_mean,1585.5118789620733,"Outside 1.5×IQR; review only, retained"
+47,34162394,spectral_bandwidth_mean,1568.107515876189,"Outside 1.5×IQR; review only, retained"
+88,35739509,spectral_bandwidth_mean,1365.8246633892243,"Outside 1.5×IQR; review only, retained"
+59,31709523,chroma_2,0.7452443646291597,"Outside 1.5×IQR; review only, retained"
+49,600676382,chroma_4,0.7177778949985977,"Outside 1.5×IQR; review only, retained"
+27,31151836,chroma_5,0.6787803950295808,"Outside 1.5×IQR; review only, retained"
+49,600676382,chroma_5,0.758328306084017,"Outside 1.5×IQR; review only, retained"
+63,31249401,chroma_6,0.0724826243924401,"Outside 1.5×IQR; review only, retained"
+21,31093710,chroma_8,0.7295299839478869,"Outside 1.5×IQR; review only, retained"
+35,420424,chroma_11,0.7015070115986125,"Outside 1.5×IQR; review only, retained"
