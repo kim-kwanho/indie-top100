@@ -30,7 +30,7 @@ CHROMA = [f'chroma_{i}' for i in range(12)]
 REDUCED = ['tempo_bpm', 'rms_mean', 'rms_std', 'spectral_centroid_mean']
 
 def load_and_validate() -> pd.DataFrame:
-    merged = pd.read_csv(DATA / 'features_librosa_1_100.csv', encoding='utf-8-sig')
+    merged = pd.read_csv(DATA / 'features_librosa_1_100_raw.csv', encoding='utf-8-sig')
     halves = pd.concat([pd.read_csv(DATA / f'features_librosa_{part}.csv', encoding='utf-8-sig')
                         for part in ('1_50', '51_100')], ignore_index=True)
     chart = pd.read_csv(DATA / 'songs.csv', encoding='utf-8-sig')

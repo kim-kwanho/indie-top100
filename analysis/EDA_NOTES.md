@@ -1,6 +1,8 @@
 # 100곡 특징 정제와 탐색 결과
 
-입력은 `main` 커밋 `4fb8da9`의 `data/features_librosa_1_100.csv`다. 실행 코드는 `src/preprocess_and_eda.py`이며, 저장소 루트에서 `python src/preprocess_and_eda.py`로 다시 만들 수 있다. 입력 CSV와 1–50위·51–100위 원본은 수정하지 않았다.
+입력은 인계 커밋 `86329db`의 `data/features_librosa_1_100_raw.csv`다. 이전 입력과 SHA256이 같아 기존 EDA 결과가 유지된다. 실행 코드는 `src/preprocess_and_eda.py`이며, 저장소 루트에서 `python src/preprocess_and_eda.py`로 다시 만들 수 있다. 공유 `analysis.ipynb`는 새 커널에서 전체 셀을 실행해 검증했다.
+
+노트북은 기본 A(6개), 하이라이트 추가 B(8개), 크로마 추가 C(20개)를 정의한다. `data/features_librosa_clean_scaled.csv`는 식별 정보 4개와 C의 표준화값 20개를 보관한 100행·24열 파일이다. 보관된 모든 컬럼이 주 분석의 거리 계산에 쓰이는 것은 아니다. 기존 EDA 비교는 A와 A+크로마(하이라이트 제외)를 사용한다. 전체 수치 QA에서는 IQR 후보 18건, EDA 선택 컬럼에서는 11건이며 검사 범위 차이로 설명된다. 모두 보존했다.
 
 ## 정제 결정
 
