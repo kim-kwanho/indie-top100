@@ -8,3 +8,10 @@ __pycache__/
 *.midi
 audio/
 .venv/
+
+# 개인 로컬 작업만 제외 (팀 공유용 analysis.ipynb 등은 커밋)
+notebooks/
+workspace_*.ipynb
+local_*.ipynb
+*.local.ipynb
+_compare/
