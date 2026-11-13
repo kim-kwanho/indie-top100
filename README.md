@@ -146,14 +146,18 @@ python src/preprocess_and_eda.py
 
 공유 분석 노트북: [`analysis.ipynb`](analysis.ipynb)
 
-### 추출 스크립트 (음원 로컬 필요)
+### 추출·검증 스크립트 (음원 로컬 필요)
 
 | 스크립트 | 역할 |
 | --- | --- |
 | `src/check_midi_pilot.py` | MIDI 파일럿 3곡 |
+| `src/check_stem_proportions.py` | 줄기 비중 파일럿 |
 | `src/extract_stem_proportions.py` | 1–100 줄기 비중 |
+| `src/validate_stem_features.py` | 줄기 병합 전 정제 |
+| `src/merge_stem_and_librosa.py` | 줄기 + librosa 병합 |
 | `src/extract_librosa_1_50.py` | 1–50 librosa |
 | `src/extract_librosa_51_100.py` | 51–100 librosa |
+| `src/merge_and_validate_features.py` | librosa 1–100 병합·QA |
 
 ---
 
