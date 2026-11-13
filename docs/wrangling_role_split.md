@@ -30,4 +30,5 @@
 4. 분포와 이상값 검토 결과를 보고 변환·표준화 방법을 확정한다. 선택한 컬럼, 제외한 컬럼, 변환식과 이유를 튜토리얼에 기록한다.
 5. EDA와 군집 결과를 본 뒤 검증 가능한 가설을 좁힌다. 차트 순위와 음향 특징의 관계는 연관성으로 해석하며 인기의 원인이라고 단정하지 않는다.
 
-팀원 에이전트에게 전달할 실제 요청 문구는 [teammate_wrangling_prompt.md](teammate_wrangling_prompt.md)에 있다.
+librosa 병합·QA용(과거) 요청: [teammate_wrangling_prompt.md](teammate_wrangling_prompt.md)  
+**지금 주재찬 측 인계(분석) 요청:** [teammate_analysis_prompt.md](teammate_analysis_prompt.md)
