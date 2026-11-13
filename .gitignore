@@ -1,17 +1,66 @@
+# --- OS / IDE ---
 .DS_Store
-__pycache__/
-.ipynb_checkpoints/
-*.wav
-*.mp3
-*.flac
-*.mid
-*.midi
-audio/
-.venv/
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
 
-# 개인 로컬 작업만 제외 (팀 공유용 analysis.ipynb 등은 커밋)
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.eggs/
+dist/
+build/
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# 개인 로컬 노트북만 제외 (팀 공유: analysis.ipynb, stem_wrangling.ipynb 등은 커밋)
 notebooks/
 workspace_*.ipynb
 local_*.ipynb
 *.local.ipynb
 _compare/
+
+# --- 음원 · MIDI · 줄기 원본 (수치 CSV만 저장소에 둠) ---
+audio/
+midi/
+stems/
+separated/
+demucs/
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.m4a
+*.aac
+*.mid
+*.midi
+
+# --- 모델 가중치 (로컬 다운로드) ---
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.bin
+basic_pitch_torch/
+htdemucs/
+
+# --- 로컬 다운로드·인덱스 캐시 (커밋하지 않음) ---
+data/_missing*.json
+data/drive_audio_*.json
+data/*.tmp
+data/*.bak

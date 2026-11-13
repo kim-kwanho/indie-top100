@@ -1,11 +1,17 @@
 # 인디 Top100 데이터 wrangling 역할 분담
 
-대상은 멜론 2026년 9월 인디 월간 Top100에서 추출한 librosa 특징이다. 작업 기준은 **곡 1개 = 1행**이며, 두 사람이 같은 노트북이나 같은 CSV를 동시에 수정하지 않는다.
+대상은 멜론 2026년 9월 인디 월간 Top100 특징이다. 작업 기준은 **곡 1개 = 1행**이며, 두 사람이 같은 노트북이나 같은 CSV를 동시에 수정하지 않는다.
 
 | 담당 | 작업 | 산출물 |
 | --- | --- | --- |
-| 김관호 측 팀원 에이전트 | 1–50위와 51–100위 원본 특징 CSV의 최신 버전 확인, 100곡 병합, `songs.csv`와 대조, 인코딩·결측·중복·비정상 값 점검 | `data/features_librosa_1_100_raw.csv`, `src/merge_and_validate_features.py`, `data/WRANGLING_QA.md` |
-| 주재찬 측 | 팀원 결과 교차 검토, 분석용 특징 선택, 필요한 변환과 표준화, EDA, 기본 특징 군집과 크로마 포함 군집 비교 | 분석용 데이터·코드·시각화와 해석 |
+| 김관호 측 | librosa 1–100 병합·QA; MIDI 파일럿 후 Demucs 줄기 비중 추출·병합 전 정제·librosa와 가로 병합 | `features_librosa_1_100_raw.csv`, `WRANGLING_QA.md`; `features_stem_1_100(_clean).csv`, `features_merged_1_100.csv`, `stem_wrangling.ipynb`, `STEM_*_QA.md` |
+| 주재찬 측 | 병합본 교차 검토, 분석용 특징 선택(줄기 열 포함 여부), 변환·표준화, EDA, 군집 비교 | 분석용 데이터·코드·시각화와 해석 (`analysis.ipynb`) |
+
+## 줄기·병합 인계 (관호 → 재찬)
+
+- 입력: `data/features_merged_1_100.csv` (100행 × 31열). 줄기 정제 노트북은 `stem_wrangling.ipynb`.
+- `vocals`·`drums`·`bass`·`other`는 합=1. 네 열을 모두 거리 계산에 넣으면 중복이 생긴다.
+- IQR 극단값은 삭제하지 않았다. 목록은 `data/STEM_WRANGLING_QA.md`.
 
 ## 두 사람이 먼저 공유할 기준
 
