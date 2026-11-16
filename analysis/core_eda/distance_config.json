@@ -1,0 +1,24 @@
+{
+  "input": "data/features_merged_1_100.csv",
+  "reviewed_main": "a56017b47543d335e3c78e65c96a25a484d20caf",
+  "audio_features": [
+    "tempo_bpm",
+    "rms_mean",
+    "rms_std",
+    "spectral_centroid_mean",
+    "spectral_bandwidth_mean",
+    "zcr_mean"
+  ],
+  "stem_features": [
+    "vocals",
+    "drums",
+    "bass",
+    "other"
+  ],
+  "audio_pair_rms": 3.481553119113957,
+  "stem_pair_rms": 0.246405903502786,
+  "audio_weight": 0.5,
+  "stem_weight": 0.5,
+  "linkage": "average",
+  "k": 3
+}
