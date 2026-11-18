@@ -4,3 +4,5 @@ pandas
 soundfile
 scikit-learn
 matplotlib
+pyarrow>=18
+plotly>=6

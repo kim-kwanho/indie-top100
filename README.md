@@ -4,190 +4,128 @@
 **김관호 · 주재찬**  
 마감: 2026-12-21
 
-멜론 월간 인디음악 Top100(2026년 9월, `GN0500`) 곡들의 **유사성**을 데이터 사이언스 파이프라인으로 본다.
+멜론 2026년 9월 인디 월간 Top100(`GN0500`)에서 곡들의 음향적 공통점을 탐색한다. 빠르기·에너지·음색을 요약한 librosa 특징, Demucs 소스 구성, 사전학습 음악 모델 MERT의 표현을 비교해 가설을 구체화한다.
 
-- 단위: **곡 1개 = 표 1행**
-- 두 경로: **소스 비중**(줄기) + **librosa**(하이라이트·음향·크로마)
-- 이후: 병합 → 정제/표준화 → 상관 · 차원축소 · 군집 → 인사이트
+기본 관측 단위는 **곡 1개 = 표 1행**이다. 수집·추출 원본은 보존하고, 분석에서 쓰는 원본 특징과 가공값은 **하나의 `analysis_df`**로 연결한다. 제출물은 GitHub Pages의 노트북·HTML이며, 과제 요건과 일정은 [plan.md](plan.md)에 있다.
 
-제출은 GitHub Pages(노트북 + HTML)다. 상세 일정·채점 기준은 [`plan.md`](plan.md).
-
----
-
-## 한눈에 보는 흐름
+## 분석 흐름
 
 ```text
-차트  data/songs.csv
-  │
-  ├─ 비중 경로
-  │     ① MIDI 파일럿 (basic-pitch, 3곡)
-  │        → 악기 라벨이 한 종류로만 붙어 비중 열 불가
-  │     ② Demucs 줄기 추출  vocals / drums / bass / other
-  │        → data/features_stem_1_100.csv
-  │     ③ 병합 전 정제  (stem_wrangling.ipynb)
-  │        → data/features_stem_1_100_clean.csv
-  │
-  └─ librosa 경로
-        하이라이트(크로마 자기유사도 + 에너지) · 음향 · 크로마 12
-          → data/features_librosa_1_100.csv
-              ↓
-        가로 병합  (키: rank + melon_song_id)
-          → data/features_merged_1_100.csv
-              ↓
-        분석  analysis.ipynb
-          표준화 · 거리 · PCA/군집
+차트·librosa 특징·Demucs 소스 비중
+                 ↓ 곡 ID 대조·범위·결측·구성비 검증
+           원본 100곡 × 31열
+                 ├─ 음향 6개 → Z-score → PCA 2D·3D
+                 ├─ 소스 4개 → 제곱근 변환 → 구성 비교
+로컬 음원 ─ MERT 파일럿·고정 설정 추출 → 음악 벡터
+                 ↓ 곡 ID 일대일 결합
+        analysis_df → data/songs_analysis.parquet
+                 ↓
+        분포·상관·표현별 이웃·검토 후보
+                 ↓
+         연구 질문 확정 → 가설검정·해석
 ```
 
-### 비중 경로를 이렇게 잡은 이유
+PCA 좌표는 음향 특징의 요약이며 MERT는 음악 표현을 추가하는 방법이다. 새 열을 모두 하나의 거리 계산에 넣지 않고 음향·소스·MERT를 구분해 비교한다. 순위는 음악 거리의 입력에서 제외하고, 가공 설정을 순위와의 유의성으로 고르지 않는다.
 
-목표는 처음부터 **곡마다 소스(악기·트랙) 비중 1행**이다.  
-MIDI는 그 비중을 뽑을 **후보 방법**이었고, 파일럿으로 검증했다. 세 곡 모두 `Electric Piano` 하나로만 나와 악기 비중이 성립하지 않았다 → 목표를 접은 것이 아니라 **추출 방법을 Demucs 줄기로 확정**한 것이다.
-
-| 줄기 | 의미 |
-| --- | --- |
-| `vocals` | 보컬 에너지 비율 |
-| `drums` | 드럼·타악기 |
-| `bass` | 베이스 |
-| `other` | 그 외(기타·키보드 등) |
-
-네 값의 합은 1이다. 세부 악기명(기타 vs 피아노)이 아니라 **네 소스 그룹** 비율이다.
-
----
-
-## 저장소에 올리는 것 / 올리지 않는 것
-
-| 올린다 | 올리지 않는다 |
-| --- | --- |
-| 수치 특징 CSV, QA 마크다운 | 음원 (`audio/`) |
-| 노트북·`.py` 스크립트 | MIDI 원본 (`midi/`) |
-| `plan.md`, 문서 | Demucs 줄기 파형 |
-
-팀 음원 공유: [Google Drive — indie-top100 audio](https://drive.google.com/drive/folders/1z-rfdb1jnYziGA6kTZAYu-e1DWyJVyDI)  
-로컬 파일명: `{melon_song_id}.mp3` (또는 `.wav`, `.flac`)
-
----
-
-## 디렉터리
-
-```text
-indie-top100/
-├── plan.md                 # 과제·일정·역할
-├── README.md
-├── AGENTS.md               # 에이전트 작업 범위
-├── requirements.txt
-├── analysis.ipynb          # librosa 쪽 분석·EDA
-├── stem_wrangling.ipynb    # 줄기 병합 전 정제 (튜토리얼용)
-├── data/
-│   ├── songs.csv
-│   ├── midi_pilot_check.csv
-│   ├── features_stem_1_100.csv
-│   ├── features_stem_1_100_clean.csv
-│   ├── features_librosa_1_50.csv / _51_100.csv / _1_100.csv
-│   ├── features_merged_1_100.csv
-│   ├── WRANGLING_QA.md / STEM_WRANGLING_QA.md / STEM_MERGE_QA.md
-│   └── …
-├── analysis/               # EDA 산출·노트
-├── docs/                   # 역할 분담 등
-└── src/                    # 추출·검증·병합 스크립트
-```
-
----
-
-## 주요 산출물
-
-| 단계 | 파일 | 설명 |
-| --- | --- | --- |
-| 차트 | `data/songs.csv` | rank, title, artist, album, melon_song_id |
-| MIDI 파일럿 | `data/midi_pilot_check.csv` | 3곡 검증 결과 |
-| 줄기 원본 | `data/features_stem_1_100.csv` | Demucs 추출 (덮지 않음) |
-| 줄기 정제 | `data/features_stem_1_100_clean.csv` | 합=1, 차트 대조·IQR 검토 후 |
-| librosa | `data/features_librosa_1_100.csv` | 100곡 음향·하이라이트·크로마 |
-| 병합 | `data/features_merged_1_100.csv` | 줄기 + librosa (100×31) |
-| 분석용 | `analysis/` · `analysis.ipynb` | 표준화·EDA·군집 탐색 |
-
-식별 열(`rank`, `title`, `artist`, `melon_song_id`, `audio_file`)은 **거리 계산에 넣지 않는다.**
-
----
-
-## 재현 방법
+## 시작하기
 
 저장소 루트에서 실행한다.
-
-### 환경
 
 ```bash
 pip install -r requirements.txt
 ```
 
-librosa 분석용 기본 의존성은 `requirements.txt`다.  
-줄기 추출(Demucs)·MIDI 파일럿(basic-pitch)은 별도 설치가 필요하다.
+[analysis.ipynb](analysis.ipynb)를 위에서부터 실행하면 입력 검증과 기존 EDA, 통합 분석표 작성 과정을 따라갈 수 있다. 기존 재실행 명령 `python src/preprocess_and_eda.py`도 통합 데이터 가공 진입점으로 사용한다.
 
-### 비중 경로 (이미 CSV가 있으면 정제·병합만)
+만들어진 분석표는 다음과 같이 읽는다.
+
+```python
+import pandas as pd
+
+analysis_df = pd.read_parquet('data/songs_analysis.parquet')
+analysis_df[['rank', 'title', 'artist', 'tempo_bpm', 'vocals']].head()
+```
+
+한 행에는 원본 31열, 표준화 음향 특징, PCA 좌표, 변환한 소스 비중, MERT 벡터, QA 표시와 곡별 이웃 요약을 함께 둔다. Parquet는 MERT 같은 벡터 열을 자료형과 함께 저장한다. 분석에서 실제 사용할 열은 질문에 맞춰 선택한다. 원래 단위의 평균 차이를 물을 때는 표준화값이나 PCA 점수로 바꾸지 않는다.
+
+MERT 추출에는 로컬 음원이 필요하다. 먼저 3~5곡에서 처리·차원·시간을 확인하고 모델 revision·layer·구간·집계 규칙을 고정한 뒤 전곡으로 확대한다. 실행 상태와 실패 사유를 확인하며, 실패한 벡터를 0으로 채우지 않는다. 분산된 짧은 구간의 평균 벡터는 곡의 표본 요약이고 하이라이트 Sequence는 아니다.
+
+### MERT를 음원에서 다시 추출하기
+
+배포된 통합 Parquet를 읽거나 그 안의 벡터로 분석표를 다시 만들 때는 모델 추론이 필요하지 않다. 음원에서 새로 추출할 때만 MERT 의존성을 설치한다.
 
 ```bash
-# 1) 줄기 점검·정제 (원본 보존 → clean 생성)
-python src/validate_stem_features.py
+pip install -r requirements-mert.txt
+```
 
-# 2) 정제본 + librosa 병합
+음원을 `audio/{melon_song_id}.mp3` 형태로 둔 경우, 아래 명령으로 세 곡을 먼저 확인한다. `--audio-dir`는 실제 음원 폴더로 지정하며, 폴더가 여러 개면 같은 옵션을 반복할 수 있다.
+
+```bash
+python src/extract_mert_features.py --chart data/songs.csv --audio-dir audio --cache ../audio_job/mert_cache.parquet --model-cache ../.tools/hf_cache --ranks 1,25,50 --threads 4
+```
+
+파일럿의 추출 상태와 소요 시간을 확인한 뒤 같은 명령에서 `--ranks 1,25,50`을 빼면 100곡을 처리한다. 음원 내용 해시와 추출 설정이 같은 성공 행은 캐시에서 재사용한다. 캐시는 실행 재개를 위한 로컬 작업 파일이며 분석 인계 파일과 구분한다. 모델과 캐시를 이미 내려받은 환경에서는 `--offline`을 추가할 수 있다.
+
+추출 후 캐시를 곡 ID로 연결해 최종 분석표를 만든다.
+
+```bash
+python src/preprocess_and_eda.py --mert-cache ../audio_job/mert_cache.parquet
+```
+
+사용 모델은 `m-a-p/MERT-v1-95M`의 고정 revision이다. 24 kHz로 처리한 5초 구간을 곡 길이의 15·30·50·70·85% 위치에서 가져온다. 마지막 은닉층을 시간 평균하고 각 구간을 L2 정규화한 뒤, 구간 평균을 다시 L2 정규화한다. 설정·행별 fingerprint·벡터 차원과 유한값을 검사하므로 다른 설정의 캐시를 섞어 사용하지 않는다. 음원 길이가 기존 librosa 입력과 2초 넘게 다르면 자동 삭제하지 않고 검토 표시를 남긴다.
+
+## 데이터와 디렉터리
+
+| 위치 | 역할 |
+| --- | --- |
+| `data/songs.csv` | 차트와 곡 식별 정보 |
+| `data/features_merged_1_100.csv` | librosa와 소스 비중을 합친 100곡·31열 입력 |
+| `data/features_librosa_*.csv`, `data/features_stem_*.csv` | 수집·추출·병합 검증을 재현하는 입력 |
+| `data/midi_pilot_check.csv`, `data/stem_proportion_pilot.csv` | 추출 방법 파일럿 기록 |
+| `data/songs_analysis.parquet` | 후속 EDA·가설검정에 인계할 통합 분석표 |
+| `data/*QA.md`, `data/REPORT_LIBROSA_51_100.md` | 추출·병합 점검 기록 |
+| `analysis.ipynb` | 공유 분석 노트북 |
+| `stem_wrangling.ipynb` | 소스 비중의 병합 전 정제 |
+| `analysis/` | 초기 탐색 그림과 분석 설명. 현재 변환·모델 설정은 최종 Parquet 메타데이터에 보관 |
+| `src/` | 추출·검증·가공 코드 |
+| `docs/` | 역할 분담·가설검정 절차 |
+
+수집·추출 단계의 입력 CSV 10개를 보존한다. 분석 단계에서 만들던 표준화·좌표·곡 쌍 거리·군집 요약 CSV는 통합표와 노트북 출력으로 대체한다. 곡 쌍 거리는 필요할 때 통합표의 해당 표현에서 다시 계산한다.
+
+## 소스 비중을 만든 과정
+
+악기 비중 추출 후보로 MIDI 파일럿 3곡을 확인했지만 모두 단일 `Electric Piano`로 나와 악기 구성 표를 만들 수 없었다. 이후 Demucs가 분리한 `vocals`, `drums`, `bass`, `other`의 에너지 비중을 사용했다.
+
+네 비중은 합이 1인 구성비다. `other`는 기타(guitar)만이 아니라 나머지 소스다. 네 값을 독립된 네 악기 변수로 해석하지 않고, 전체 구성의 차이를 Hellinger 거리로 비교한다. 에너지 비중은 악기 개수나 청각적 중요도와 같지 않다.
+
+추출·병합을 다시 확인하려면 다음을 실행한다.
+
+```bash
+python src/merge_and_validate_features.py
+python src/validate_stem_features.py
 python src/merge_stem_and_librosa.py
 ```
 
-같은 정제를 노트북으로 따라가려면: [`stem_wrangling.ipynb`](stem_wrangling.ipynb)
+음원에서 다시 추출하는 코드는 `src/extract_librosa_1_50.py`, `src/extract_librosa_51_100.py`, `src/extract_stem_proportions.py`다. Demucs·MIDI 파일럿은 각 추출 도구의 설치 환경이 필요하다.
 
-### librosa 경로 (참고)
+## 검토와 해석 기준
 
-```bash
-# 1–50 / 51–100 병합·QA
-python src/merge_and_validate_features.py
+- 곡 ID로 차트·librosa·소스 표를 일대일 연결하고 원본 수치가 유지되는지 확인한다.
+- 결측·무한값·ID 불일치·소스 범위 오류는 원인을 확인한다. IQR 밖 값과 특이한 이웃은 검토 표시이며 자동 삭제·대체 기준이 아니다.
+- PCA 2D·3D는 표현의 일부를 보여준다. 그림의 가까움과 원래 특징 공간의 거리를 구분한다.
+- `highlight_repeat`는 반복 횟수가 아니라 크로마 유사도 점수다. `highlight_start_sec`에는 기존 시간 변환의 한계가 있어 실제 후렴 시작으로 단정하지 않는다.
+- 곡별 평균·표준편차와 MERT 평균 벡터에는 시간 순서가 없다. Sequence·반복 위치·위치 가중치는 별도의 추출·검증이 필요하다.
+- 같은 자료의 EDA에서 고른 가설은 탐색적 검정으로 보고한다. 순위와 특징의 연관성을 인기의 원인으로 해석하지 않는다.
 
-# EDA·표준화 재실행
-python src/preprocess_and_eda.py
-```
-
-공유 분석 노트북: [`analysis.ipynb`](analysis.ipynb)
-
-### 추출·검증 스크립트 (음원 로컬 필요)
-
-| 스크립트 | 역할 |
-| --- | --- |
-| `src/check_midi_pilot.py` | MIDI 파일럿 3곡 |
-| `src/check_stem_proportions.py` | 줄기 비중 파일럿 |
-| `src/extract_stem_proportions.py` | 1–100 줄기 비중 |
-| `src/validate_stem_features.py` | 줄기 병합 전 정제 |
-| `src/merge_stem_and_librosa.py` | 줄기 + librosa 병합 |
-| `src/extract_librosa_1_50.py` | 1–50 librosa |
-| `src/extract_librosa_51_100.py` | 51–100 librosa |
-| `src/merge_and_validate_features.py` | librosa 1–100 병합·QA |
-
----
-
-## 정제 원칙 (양쪽 공통)
-
-1. 원본 CSV는 보존하고, 고친 값은 별도 파일로 둔다.
-2. 차트(`songs.csv`)와 순위·곡명·가수·곡 ID를 대조한다.
-3. 결측·무한·범위 오류는 자동으로 “대충 고치지” 않고 실패로 둔다.
-4. IQR 극단값은 **목록만** 남기고 삭제·윈저화하지 않는다.
-5. 줄기 네 열은 합=1 구성비라, 거리 계산에 네 열을 모두 쓰면 정보가 겹친다 → 분석 단계에서 선택한다.
-
----
-
-## 역할·문서
+## 협업 문서
 
 | 문서 | 내용 |
 | --- | --- |
-| [`plan.md`](plan.md) | 주제, 흐름, 일정, 제출 요건 |
-| [`docs/wrangling_role_split.md`](docs/wrangling_role_split.md) | librosa wrangling 역할 분담 |
-| [`analysis/EDA_NOTES.md`](analysis/EDA_NOTES.md) | 100곡 EDA·정제 결정 요약 |
-| [`AGENTS.md`](AGENTS.md) | 에이전트 작업 범위 |
+| [역할 분담](docs/wrangling_role_split.md) | 재찬의 통합표 가공과 관호의 가설검정 인계 |
+| [EDA 기준](analysis/EDA_NOTES.md) | 원본·파생값의 구분과 곡 관계 해석 |
+| [가설검정 파이프라인](docs/hypothesis_testing_pipeline.md) | 입력 계약, 가설 명세, 검정과 결론 작성 |
+| [과제 계획](plan.md) | 주제·일정·제출 요건 |
 
-librosa 1–50 / 51–100 추출은 브랜치별로 나눈 뒤 병합했다.  
-노트북 하나를 두 사람이 동시에 수정하지 않는다. 개인 실험용 `workspace_*.ipynb`는 로컬 전용이다.
+공유 노트북은 한 번에 한 사람이 수정하고 개인 실험용 `workspace_*.ipynb`·`*.local.ipynb`는 로컬에서만 사용한다.
 
----
-
-## 주의 (분석 해석)
-
-- `highlight_repeat`는 반복 **횟수**가 아니라 크로마 유사도 점수다.
-- `highlight_start_sec`는 음원에서 자동 추정한 구간이며, 실제 후렴 시작과 다를 수 있다.
-- 템포는 2배·절반 오차가 날 수 있다. 조성은 추정값이다.
-- 차트 순위와 음향 특징의 관계는 **연관성**으로 해석하고, 인기의 원인이라고 단정하지 않는다.
+저장소에는 수치 특징 CSV·통합 Parquet, 코드·노트북, 그림과 문서를 올린다. 음원·MIDI·Demucs 파형·모델 가중치는 올리지 않는다. 팀 음원은 [Google Drive](https://drive.google.com/drive/folders/1z-rfdb1jnYziGA6kTZAYu-e1DWyJVyDI)에 있으며 로컬 파일명은 `{melon_song_id}.mp3` 또는 `.wav`, `.flac`다.
