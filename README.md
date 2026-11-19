@@ -4,7 +4,7 @@
 **김관호 · 주재찬**  
 마감: 2026-12-21
 
-멜론 2026년 9월 인디 월간 Top100(`GN0500`)에서 곡들의 음향적 공통점을 탐색한다. 빠르기·에너지·음색을 요약한 librosa 특징, Demucs 소스 구성, 사전학습 음악 모델 MERT의 표현을 비교해 가설을 구체화한다.
+멜론 2026년 9월 인디 월간 Top100(`GN0500`)에서 곡들의 음악적 공통점을 탐색한다. 전곡의 빠르기·에너지·음색을 요약한 librosa 특징, Demucs 소스 구성, 하이라이트 전후 흐름을 표현한 MERT 시퀀스를 비교해 가설을 구체화한다.
 
 기본 관측 단위는 **곡 1개 = 표 1행**이다. 수집·추출 원본은 보존하고, 분석에서 쓰는 원본 특징과 가공값은 **하나의 `analysis_df`**로 연결한다. 제출물은 GitHub Pages의 노트북·HTML이며, 과제 요건과 일정은 [plan.md](plan.md)에 있다.
 
@@ -16,7 +16,8 @@
            원본 100곡 × 31열
                  ├─ 음향 6개 → Z-score → PCA 2D·3D
                  ├─ 소스 4개 → 제곱근 변환 → 구성 비교
-로컬 음원 ─ MERT 파일럿·고정 설정 추출 → 음악 벡터
+로컬 음원 ─ 크로마 반복성·에너지로 하이라이트 탐지
+                 └─ 전 10초·중심 10초·후 10초 → 순서 있는 MERT 6×768
                  ↓ 곡 ID 일대일 결합
         analysis_df → data/songs_analysis.parquet
                  ↓
@@ -25,7 +26,7 @@
          연구 질문 확정 → 가설검정·해석
 ```
 
-PCA 좌표는 음향 특징의 요약이며 MERT는 음악 표현을 추가하는 방법이다. 새 열을 모두 하나의 거리 계산에 넣지 않고 음향·소스·MERT를 구분해 비교한다. 순위는 음악 거리의 입력에서 제외하고, 가공 설정을 순위와의 유의성으로 고르지 않는다.
+PCA 좌표는 전곡 음향 특징의 요약이며 MERT는 선택한 하이라이트 전후의 흐름을 표현한다. 음향은 표준화한 여섯 특징의 유클리드 거리, 소스 구성은 Hellinger 거리, MERT는 같은 상대 위치 여섯 구간의 코사인 거리 평균으로 비교한다. 새 열을 모두 하나의 거리 계산에 넣지 않는다. 순위는 음악 거리의 입력에서 제외하고, 가공 설정을 순위와의 유의성으로 고르지 않는다.
 
 ## 시작하기
 
@@ -46,11 +47,11 @@ analysis_df = pd.read_parquet('data/songs_analysis.parquet')
 analysis_df[['rank', 'title', 'artist', 'tempo_bpm', 'vocals']].head()
 ```
 
-한 행에는 원본 31열, 표준화 음향 특징, PCA 좌표, 변환한 소스 비중, MERT 벡터, QA 표시와 곡별 이웃 요약을 함께 둔다. Parquet는 MERT 같은 벡터 열을 자료형과 함께 저장한다. 분석에서 실제 사용할 열은 질문에 맞춰 선택한다. 원래 단위의 평균 차이를 물을 때는 표준화값이나 PCA 점수로 바꾸지 않는다.
+한 행에는 원본 31열, 표준화 음향 특징, PCA 좌표, 변환한 소스 비중, 새 하이라이트 시각, MERT 시퀀스, QA 표시와 곡별 이웃 요약을 함께 둔다. `mert_context_sequence`는 6×768 배열이며 Parquet 안에서 목록형 자료로 보관한다. 분석에서 실제 사용할 열은 질문에 맞춰 선택한다. 원래 단위의 평균 차이를 물을 때는 표준화값이나 PCA 점수로 바꾸지 않는다.
 
-MERT 추출에는 로컬 음원이 필요하다. 먼저 3~5곡에서 처리·차원·시간을 확인하고 모델 revision·layer·구간·집계 규칙을 고정한 뒤 전곡으로 확대한다. 실행 상태와 실패 사유를 확인하며, 실패한 벡터를 0으로 채우지 않는다. 분산된 짧은 구간의 평균 벡터는 곡의 표본 요약이고 하이라이트 Sequence는 아니다.
+MERT 추출에는 로컬 음원이 필요하다. 1·4·49·63·84위의 다섯 곡으로 위치·구간·추출 방식을 확인한 설정을 전체 곡에 동일하게 적용한다. 모델 revision·layer·구간 길이·거리 규칙은 고정하며 실패한 시퀀스를 0으로 채우지 않는다. 5초 구간 안의 모델 출력을 평균하되, 여섯 구간의 순서는 유지한다.
 
-### MERT를 음원에서 다시 추출하기
+### 하이라이트와 MERT를 음원에서 다시 추출하기
 
 배포된 통합 Parquet를 읽거나 그 안의 벡터로 분석표를 다시 만들 때는 모델 추론이 필요하지 않다. 음원에서 새로 추출할 때만 MERT 의존성을 설치한다.
 
@@ -58,21 +59,29 @@ MERT 추출에는 로컬 음원이 필요하다. 먼저 3~5곡에서 처리·차
 pip install -r requirements-mert.txt
 ```
 
-음원을 `audio/{melon_song_id}.mp3` 형태로 둔 경우, 아래 명령으로 세 곡을 먼저 확인한다. `--audio-dir`는 실제 음원 폴더로 지정하며, 폴더가 여러 개면 같은 옵션을 반복할 수 있다.
+음원을 `audio/{melon_song_id}.mp3` 형태로 둔 경우, 먼저 하이라이트 후보를 계산한다. `--audio-dir`는 실제 음원 폴더로 지정하며, 폴더가 여러 개면 같은 옵션을 반복할 수 있다.
 
 ```bash
-python src/extract_mert_features.py --chart data/songs.csv --audio-dir audio --cache ../audio_job/mert_cache.parquet --model-cache ../.tools/hf_cache --ranks 1,25,50 --threads 4
+python src/extract_highlight_context.py --chart data/songs.csv --audio-dir audio --output ../audio_job/highlight_context_1_100_detections.json --workers 2
 ```
 
-파일럿의 추출 상태와 소요 시간을 확인한 뒤 같은 명령에서 `--ranks 1,25,50`을 빼면 100곡을 처리한다. 음원 내용 해시와 추출 설정이 같은 성공 행은 캐시에서 재사용한다. 캐시는 실행 재개를 위한 로컬 작업 파일이며 분석 인계 파일과 구분한다. 모델과 캐시를 이미 내려받은 환경에서는 `--offline`을 추가할 수 있다.
+탐지기는 실제 프레임 시간을 같은 1초 격자로 집계하고, 10초 크로마 시퀀스의 반복성과 에너지를 함께 평가한다. 겹치는 구간과 너무 가까운 구간을 반복 근거에서 제외하고, 전후 30초를 확보할 수 있는 후보 중 하나를 선택한다. 선택된 중심을 `h`라 하면 여섯 MERT 구간의 시작은 `h−15, h−10, h−5, h, h+5, h+10`초다.
+
+탐지 결과를 입력으로 MERT를 추출한다.
+
+```bash
+python src/extract_mert_context.py --chart data/songs.csv --audio-dir audio --detections ../audio_job/highlight_context_1_100_detections.json --cache ../audio_job/mert_context_1_100_cache.parquet --model-cache ../.tools/hf_cache --threads 4
+```
+
+특정 곡만 먼저 실행하려면 탐지·MERT 명령에 `--ranks 1,4,49,63,84`를 추가한다. 음원 내용, 하이라이트 위치와 추출 설정이 같은 성공 행만 재사용한다. 캐시와 탐지 JSON은 실행 재개를 위한 로컬 작업 파일이며 후속 분석 인계 파일은 아니다. 모델을 이미 내려받은 환경에서는 MERT 명령에 `--offline`을 추가할 수 있다.
 
 추출 후 캐시를 곡 ID로 연결해 최종 분석표를 만든다.
 
 ```bash
-python src/preprocess_and_eda.py --mert-cache ../audio_job/mert_cache.parquet
+python src/preprocess_and_eda.py --mert-cache ../audio_job/mert_context_1_100_cache.parquet
 ```
 
-사용 모델은 `m-a-p/MERT-v1-95M`의 고정 revision이다. 24 kHz로 처리한 5초 구간을 곡 길이의 15·30·50·70·85% 위치에서 가져온다. 마지막 은닉층을 시간 평균하고 각 구간을 L2 정규화한 뒤, 구간 평균을 다시 L2 정규화한다. 설정·행별 fingerprint·벡터 차원과 유한값을 검사하므로 다른 설정의 캐시를 섞어 사용하지 않는다. 음원 길이가 기존 librosa 입력과 2초 넘게 다르면 자동 삭제하지 않고 검토 표시를 남긴다.
+사용 모델은 `m-a-p/MERT-v1-95M`의 고정 revision이다. 여섯 5초 구간을 24 kHz로 처리하고 마지막 은닉층을 구간 안에서 시간 평균한 뒤 각각 L2 정규화한다. 여섯 벡터를 다시 평균하지 않는다. 전→중심과 중심→후의 MERT 변화량, 모델 전처리 전 원신호의 구간별 RMS도 함께 확인한다. 설정·행별 fingerprint·시각·배열 차원·유한값을 검사하므로 기존 고정 비율 평균 벡터 캐시를 새 분석에 섞어 사용할 수 없다. 음원 길이가 기존 librosa 입력과 2초 넘게 다르면 자동 삭제하지 않고 검토 표시를 남긴다.
 
 ## 데이터와 디렉터리
 
@@ -85,6 +94,7 @@ python src/preprocess_and_eda.py --mert-cache ../audio_job/mert_cache.parquet
 | `data/songs_analysis.parquet` | 후속 EDA·가설검정에 인계할 통합 분석표 |
 | `data/*QA.md`, `data/REPORT_LIBROSA_51_100.md` | 추출·병합 점검 기록 |
 | `analysis.ipynb` | 공유 분석 노트북 |
+| `highlight_context_pilot.ipynb` | 하이라이트·전후 구간 설정을 확인한 5곡 파일럿 |
 | `stem_wrangling.ipynb` | 소스 비중의 병합 전 정제 |
 | `analysis/` | 초기 탐색 그림과 분석 설명. 현재 변환·모델 설정은 최종 Parquet 메타데이터에 보관 |
 | `src/` | 추출·검증·가공 코드 |
@@ -113,8 +123,10 @@ python src/merge_stem_and_librosa.py
 - 곡 ID로 차트·librosa·소스 표를 일대일 연결하고 원본 수치가 유지되는지 확인한다.
 - 결측·무한값·ID 불일치·소스 범위 오류는 원인을 확인한다. IQR 밖 값과 특이한 이웃은 검토 표시이며 자동 삭제·대체 기준이 아니다.
 - PCA 2D·3D는 표현의 일부를 보여준다. 그림의 가까움과 원래 특징 공간의 거리를 구분한다.
-- `highlight_repeat`는 반복 횟수가 아니라 크로마 유사도 점수다. `highlight_start_sec`에는 기존 시간 변환의 한계가 있어 실제 후렴 시작으로 단정하지 않는다.
-- 곡별 평균·표준편차와 MERT 평균 벡터에는 시간 순서가 없다. Sequence·반복 위치·위치 가중치는 별도의 추출·검증이 필요하다.
+- 원본 31열의 `highlight_start_sec`·`highlight_repeat`는 이전 추출 기록이다. 현재 구간 선택에는 재계산한 `highlight_center_sec_v2`와 시작·끝 시각을 사용한다. 새 반복성 점수도 후렴 정답이나 반복 횟수는 아니다.
+- 경계 조건·낮은 반복성 등의 하이라이트 표시와 IQR 표시는 검토할 대상을 찾는 기준이다. 실제 구간이 부족하면 음원을 복사하거나 0 벡터로 채우지 않는다.
+- MERT 시퀀스는 하이라이트 전후의 5초 단위 흐름을 보존한다. 5초 안의 음표 순서, 곡 전체의 반복 횟수, DTW 정렬과 위치별 가중치는 별도의 분석이다.
+- 에너지를 하이라이트 선택 기준으로 사용했으므로 중심 에너지가 높게 나온 사실만으로 독립적인 가설 검증 결과를 만들지 않는다.
 - 같은 자료의 EDA에서 고른 가설은 탐색적 검정으로 보고한다. 순위와 특징의 연관성을 인기의 원인으로 해석하지 않는다.
 
 ## 협업 문서
