@@ -35,7 +35,7 @@ local_*.ipynb
 *.local.ipynb
 _compare/
 
-# --- 음원 · MIDI · 줄기 원본 (수치 CSV만 저장소에 둠) ---
+# --- 음원 · MIDI · 줄기 원본 (수치 CSV/Parquet만 저장소에 둠) ---
 audio/
 midi/
 stems/
@@ -64,3 +64,7 @@ data/_missing*.json
 data/drive_audio_*.json
 data/*.tmp
 data/*.bak
+
+# MERT 모델 다운로드·구간별 재개 캐시는 로컬 전용
+.cache/
+*.safetensors
