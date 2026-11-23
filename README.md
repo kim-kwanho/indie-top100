@@ -96,7 +96,7 @@ python src/preprocess_and_eda.py --mert-cache ../audio_job/mert_context_1_100_ca
 | `analysis.ipynb` | 공유 분석 노트북 |
 | `highlight_context_pilot.ipynb` | 하이라이트·전후 구간 설정을 확인한 5곡 파일럿 |
 | `stem_wrangling.ipynb` | 소스 비중의 병합 전 정제 |
-| `analysis/` | 초기 탐색 그림과 분석 설명. 현재 변환·모델 설정은 최종 Parquet 메타데이터에 보관 |
+| `analysis/` | 원본과 가공값을 구분하는 분석 설명. 그림은 노트북 출력으로 본다 |
 | `src/` | 추출·검증·가공 코드 |
 | `docs/` | 역할 분담·가설검정 절차 |
 
@@ -116,7 +116,7 @@ python src/validate_stem_features.py
 python src/merge_stem_and_librosa.py
 ```
 
-음원에서 다시 추출하는 코드는 `src/extract_librosa_1_50.py`, `src/extract_librosa_51_100.py`, `src/extract_stem_proportions.py`다. Demucs·MIDI 파일럿은 각 추출 도구의 설치 환경이 필요하다.
+librosa 특징은 순위별 추출을 마친 뒤 `data/features_librosa_*.csv`에 있다. 그 순위 조각 스크립트는 분석 사용자가 다시 실행하지 않으므로 두지 않았다. 음원에서 소스 비중을 다시 뽑을 때만 `src/extract_stem_proportions.py`를 쓴다. Demucs·MIDI 파일럿은 각 추출 도구의 설치 환경이 필요하다.
 
 ## 검토와 해석 기준
 
