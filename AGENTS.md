@@ -10,7 +10,7 @@
 
 차트는 `data/songs.csv`다. 열은 `rank,title,artist,album,melon_song_id`.
 음원은 로컬 `audio/{melon_song_id}.wav`(또는 `.mp3`, `.flac`)만 읽는다.
-코드는 `src/extract_librosa_1_50.py`, 결과는 `data/features_librosa_1_50.csv`.
+1–50위 librosa 추출 스크립트는 순위 조각 정리로 제거했다. 결과는 `data/features_librosa_1_50.csv`.
 곡 하나당 한 행이다. 의존성은 `requirements.txt`다.
 
 하이라이트는 크로마 자기유사도와 에너지로 잡고, 그 구간과 주변 흐름을 행에 남긴다.

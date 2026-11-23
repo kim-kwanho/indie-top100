@@ -67,4 +67,9 @@ data/*.bak
 
 # MERT 모델 다운로드·구간별 재개 캐시는 로컬 전용
 .cache/
+.tools/
+hf_cache/
+audio_job/
 *.safetensors
+*_cache.parquet
+highlight_context_*_detections.json
