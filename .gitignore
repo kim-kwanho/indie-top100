@@ -73,3 +73,6 @@ audio_job/
 *.safetensors
 *_cache.parquet
 highlight_context_*_detections.json
+
+/outputs/umap/
+/outputs/umap_main/
