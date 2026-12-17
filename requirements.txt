@@ -6,3 +6,5 @@ scikit-learn
 matplotlib
 pyarrow>=18
 plotly>=6
+umap-learn
+threadpoolctl
