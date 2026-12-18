@@ -34,6 +34,8 @@ workspace_*.ipynb
 local_*.ipynb
 *.local.ipynb
 _compare/
+analysis_full.ipynb
+analysis_compressed.ipynb
 
 # --- 음원 · MIDI · 줄기 원본 (수치 CSV/Parquet만 저장소에 둠) ---
 audio/
