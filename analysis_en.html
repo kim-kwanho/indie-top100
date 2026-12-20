@@ -7879,8 +7879,8 @@ body.jp-Notebook main {
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h1 style="text-align: center;">Indie Chart, Lower Ranks That Resemble the Top: An Analysis</h1>
 <p style="text-align: center;">Kwanho Kim (20233122), Jaechan Ju (20231820)</p>
-<p>When we listen to indie music, we often find good songs that are not at the top of the chart. 한로로's 「사랑하게 될 거야」 came out in August 2023. Indie listeners already knew the song. On the Melon TOP100 it stayed around rank 200 until September 2025. On October 26, 2025, it entered the TOP100 for the first time at rank 95. On November 2 it reached the TOP50. Melon introduced this rise as a <a href="https://www.melon.com/musicstory/inform.htm?expose=true&amp;mstorySeq=16564">2025 reverse run</a>. On the September 2026 indie monthly chart, the song was rank 1.</p>
-<p>Chart rank does not always match a song's sound. 「화해」 from the same album 《이상비행》 was rank 99 in September 2026. Are there lower-rank songs that already have the features of songs in the top ranks?</p>
+<p>When we seek out indie music, we often find great songs well below the top of the chart. 한로로's 「사랑하게 될 거야」 came out in August 2023. At release, it was a hidden gem known mainly to indie listeners. It stayed around rank 200 on Melon until September 2025. More than two years after its release, on October 26, 2025, it entered the TOP100 for the first time at rank 95. On November 2 it reached the TOP50. Melon introduced this rise as a <a href="https://www.melon.com/musicstory/inform.htm?expose=true&amp;mstorySeq=16564">2025 reverse run</a>. On the September 2026 indie monthly chart, the song was rank 1.</p>
+<p>The rise shows how a chart can take time to reflect what listeners enjoy. 「화해」 from the same album 《이상비행》 was rank 99 in September 2026. Are there other overlooked gems lower on the chart that share the musical features of songs at the top?</p>
 <p>Instead of comparing one song's story, we look at the top and bottom of the September 2026 Melon indie monthly chart. Monthly rank follows the <a href="https://faqs2.melon.com/customer/faq/informFaq.htm?faqId=QUES20160825000007">music score</a>: streaming 40% and downloads 60%. In this tutorial, ranks 1–50 are the top ranks and ranks 51–100 are the bottom ranks. We take the mean of the top-rank songs' features as the standard, and count how many bottom-rank songs sit close to that mean.</p>
 </div>
 </div>
@@ -7904,6 +7904,7 @@ body.jp-Notebook main {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>We use Python 3 with <a href="https://pandas.pydata.org/docs/">pandas</a>, <a href="https://numpy.org/doc/stable/">NumPy</a>, <a href="https://matplotlib.org/stable/">matplotlib</a>, and <a href="https://scikit-learn.org/stable/">scikit-learn</a>. We read tables with pandas, compute distances and groups with NumPy and scikit-learn, and draw figures with matplotlib. We use <a href="https://umap-learn.readthedocs.io/en/latest/">UMAP</a> to spread the songs into two dimensions.</p>
+<p>To run it yourself, obtain the repository, install the libraries with <code>pip install -r requirements.txt</code>, and open this notebook from the repository root folder. You do not need to prepare audio files separately. The notebook reads only two files in the <code>data</code> folder: <code>features_merged_1_100.csv</code> and <code>songs_analysis.parquet</code>. If you run the cells from top to bottom, the tables and figures in this write-up appear with the same values. Calculations that use randomness fix the seed at 42.</p>
 </div>
 </div>
 </div>
@@ -7961,7 +7962,7 @@ body.jp-Notebook main {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We did not upload the audio to GitHub. The repository alone cannot remeasure the sound, so we use tables that were already made. We joined the chart, whole-song features measured with <a href="https://librosa.org/doc/latest/index.html">librosa</a>, and vocal, drum, bass, and other shares split with <a href="https://arxiv.org/abs/2211.08553">Demucs</a> by song ID into <code>features_merged_1_100.csv</code>.</p>
+<p>We use precomputed tables for the audio measurements. We joined the chart, whole-song features measured with <a href="https://librosa.org/doc/latest/index.html">librosa</a>, and vocal, drum, bass, and other shares split with <a href="https://arxiv.org/abs/2211.08553">Demucs</a> by song ID into <code>features_merged_1_100.csv</code>.</p>
 <p>These tables started out separate. Titles such as 「고백」 can name different songs, so we joined on <code>melon_song_id</code> rather than title. Stem shares did not add to the same total for every song. We divided by that total so the shares sum to 1, and we did not drop songs with unusually large values. All 100 songs remain.</p>
 <p>The highlight columns are values from a section found earlier, where chroma repeats and energy is high. Tempo is an estimate, so it can come out twice or half the actual tempo.</p>
 </div>
@@ -8500,7 +8501,7 @@ Name: 1, dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Estimated BPM has mean 118.92 and median 123.05, and ranges from about 64.60 to 184.57. Highlight repeat has mean 0.800 and sits between 0.604 and 0.915. The maximum bass share is 0.705. BPM spreads widely from song to song, and highlight repeat mostly sits near 0.8. Some songs have a bass share much larger than the mean.</p>
+<p>Estimated BPM has mean 118.92 and median 123.05, and ranges from about 64.60 to 184.57. The highlight repetition score averages 0.800, with a range of 0.604–0.915. The maximum bass share is 0.705. BPM spreads widely from song to song, and highlight repeat mostly sits near 0.8. Some songs have a bass share much larger than the mean.</p>
 </div>
 </div>
 </div>
@@ -8681,7 +8682,7 @@ Name: 1, dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>We look again at the differences from the table with box plots. A mean alone hides the spread inside the box and the points outside it. The nine columns use different units, so we draw each column separately.</p>
+<p>We use box plots to take a closer look at the differences shown in the table. A mean alone hides the spread inside the box and the points outside it. The nine columns use different units, so we draw each column separately.</p>
 </div>
 </div>
 </div>
@@ -9155,7 +9156,7 @@ Name: 1, dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>The query song is 「좋다고 말해」. It is rank 71, and it is also one of the bottom-rank candidates counted later. We look at the five nearest songs in each view. The audio is not in the repository, so the neighbor lists were computed earlier and saved in <code>data/songs_analysis.parquet</code>. Whole-song audio uses distance on the six scaled columns from earlier, and stem mix uses share distance. Highlight flow turns the short sections before, at, and after the highlight into numbers with <a href="https://arxiv.org/abs/2306.00107">MERT</a>, then compares the same positions. MERT is a model trained on music audio. The three views compute distance from different numbers. So we do not compare distance values across views, and we only look at nearest songs inside each view. These distances also do not use the same scale as the later distance to the top-rank mean. Songs by the same artist are left out of the lists.</p>
+<p>Our reference track is 「좋다고 말해」, ranked 71st on the chart. We look at the five nearest songs in each view. The audio is not in the repository, so the neighbor lists were computed earlier and saved in <code>data/songs_analysis.parquet</code>. Whole-song audio uses distance on the six scaled columns from earlier, and stem mix uses share distance. Highlight flow turns the short sections before, at, and after the highlight into numbers with <a href="https://arxiv.org/abs/2306.00107">MERT</a>, then compares the same positions. MERT is a model trained on music audio. The three views compute distance from different numbers. So we do not compare distance values across views, and we only look at nearest songs inside each view. These distances also do not use the same scale as the later distance to the top-rank mean. Songs by the same artist are left out of the lists.</p>
 </div>
 </div>
 </div>
@@ -9797,7 +9798,7 @@ dtype: float64</pre>
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Inside the distance cutoff of 2.513 there are 25 top-rank songs and 15 bottom-rank candidates. The closest candidates are rank 98 「투게더!」 (0.983), rank 52 「그댄 행복에 살텐데 (2022)」 (1.047), and rank 60 「위잉위잉」 (1.182). Rank 99 「화해」, named at the start, is also in these 15 songs, at distance 2.078. A candidate is close to the top-rank mean. We do not treat that as proof that the song has the same sound as the top ranks.</p>
+<p>Inside the distance cutoff of 2.513 there are 25 top-rank songs and 15 bottom-rank candidates. The closest candidates are rank 98 「투게더!」 (0.983), rank 52 「그댄 행복에 살텐데 (2022)」 (1.047), and rank 60 「위잉위잉」 (1.182). Rank 99 「화해」, named at the start, is also in these 15 songs, at distance 2.078. A candidate means that the song is close to the top-rank mean on the nine features. It is not a result that concludes the song is the same as the top-rank songs in every respect, or that it was unfairly undervalued on the chart.</p>
 </div>
 </div>
 </div>
@@ -10174,6 +10175,22 @@ dtype: float64</pre>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 style="text-align: center;">Conclusion and Future Work</h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=conclusion-and-future-work-en">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="What-we-found">What we found<a class="anchor-link" href="#What-we-found">¶</a></h2><p>The September 2026 Melon indie chart contained lower-ranked songs that sounded similar to songs in the top half. We standardized nine audio features and used K-means to form two clusters. Both clusters contained <strong>25 songs from ranks 1–50 and 25 from ranks 51–100</strong>. The two rank bands also overlapped in the two-dimensional UMAP plot.</p>
+<p>We measured each song's Euclidean distance from the mean profile of ranks 1–50. We used <strong>2.513</strong>, the median distance among top-half songs, as the cutoff. <strong>Fifteen of the 50 songs ranked 51–100</strong> fell within that distance. The closest were Jannabi's 「투게더!」 (rank 98, distance 0.983), Choi Yu Ree's 「그댄 행복에 살텐데 (2022)」 (rank 52, distance 1.047), and HYUKOH's 「위잉위잉」 (rank 60, distance 1.182). Hanroro's 「화해」 (rank 99, distance 2.078), which opened our tutorial, also made the list. Nine candidates were closer to the top-half mean than to the bottom-half mean. The other six, including 「투게더!」 and 「그댄 행복에 살텐데 (2022)」, were closer to the bottom-half mean.</p>
+<p>After randomly reassigning the rank groups 5,000 times, we found an average of <strong>23.96</strong> lower-ranked songs inside the recalculated cutoff. A count of <strong>15 or fewer</strong> occurred in <strong>4.2%</strong> of the shuffles. The actual rank groups differed more in their audio profiles than a typical random split, with <strong>15 lower-ranked songs</strong> still within the range occupied by the closest half of the top-ranked songs.</p>
+<h2 id="What-set-the-two-groups-apart?">What set the two groups apart?<a class="anchor-link" href="#What-set-the-two-groups-apart?">¶</a></h2><p>The <a href="analysis.ipynb">full analysis notebook</a> compares the 15 candidates with the 25 top-half songs inside the same cutoff. The median drop in RMS, a measure of signal level, from the highlight to the following section was <strong>0.434 dB</strong> for the top-half group and <strong>0.678 dB</strong> for the candidates. The two distributions overlapped substantially. Chart history showed a clearer difference. In August 2026, <strong>24 of the 25</strong> top-half comparison songs had already reached the Top 50, compared with <strong>2 of the 15</strong> candidates.</p>
+<p>The same-album examples give that difference some context. Jannabi's 「주저하는 연인들을 위해」 and 「투게더!」 shared a release date and received different attention at launch. Hanroro's 「사랑하게 될 거야」 and 「화해」 also shared an album, and the former drew renewed attention after release. Those cases help explain why we looked at each track's history and exposure alongside its sound. This analysis covers only the September 2026 Melon indie monthly Top 100 for that one month, so we do not conclude that the 15 candidates are the same as the top-rank songs in every respect, or that they were unfairly undervalued on the chart.</p>
+<h2 id="Future-work">Future work<a class="anchor-link" href="#Future-work">¶</a></h2><p>We would apply the same procedure to other months to see whether it repeatedly identifies lower-ranked songs close to the top-half profile. We would also track chart positions before and after live performances, broadcasts, and video releases, using the same audio measures to compare songs. Finally, we would use a permutation test that accounts for groups of songs by the same artist, so that tracks with related sounds are treated together.</p>
 </div>
 </div>
 </div>
