@@ -1,9 +1,0 @@
-# 음원에서 MERT를 재추출할 때만 설치한다. 완료된 통합 표를 읽는 데는 불필요하다.
-torch>=2.6,<2.7
-transformers==4.39.3
-huggingface-hub>=0.26,<1
-numpy>=1.26,<3
-scipy>=1.11
-soundfile>=0.13
-pandas>=2.2
-pyarrow>=18

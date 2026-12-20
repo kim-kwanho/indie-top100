@@ -37,6 +37,29 @@ _compare/
 analysis_full.ipynb
 analysis_compressed.ipynb
 
+# 튜토리얼을 따라 할 때 필요 없는 내부 작업 파일
+# 로컬에는 남겨 두고, 공개 저장소와 Pages에서는 보이지 않게 한다
+AGENTS.md
+plan.md
+UMAP.md
+analysis/
+docs/
+src/
+tests/
+stem_wrangling.ipynb
+highlight_context_pilot.ipynb
+requirements-analysis.txt
+requirements-mert.txt
+analysis_ko.ipynb
+analysis.ipynb
+analysis.html
+analysis_en.html
+
+# 튜토리얼이 읽는 표만 공개한다
+data/*
+!data/features_merged_1_100.csv
+!data/songs_analysis.parquet
+
 # --- 음원 · MIDI · 줄기 원본 (수치 CSV/Parquet만 저장소에 둠) ---
 audio/
 midi/

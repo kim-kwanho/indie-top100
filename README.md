@@ -12,7 +12,7 @@ We look at the 100 tracks on Melon's September 2026 monthly indie chart. The cha
 
 [Read the tutorial on GitHub Pages](https://kim-kwanho.github.io/indie-top100/)
 
-The repository contains the [notebook](analysis.ipynb) and its [HTML export](analysis.html). GitHub Pages opens [index.html](index.html).
+The repository contains the [English notebook](analysis_en.ipynb). GitHub Pages opens [index.html](index.html).
 
 ## Results
 
@@ -87,32 +87,16 @@ songs[["rank", "title", "artist", "tempo_bpm", "vocals"]].head()
 
 | Path | Purpose |
 | --- | --- |
-| `data/songs.csv` | Chart data with `rank`, `title`, `artist`, `album`, and `melon_song_id` |
 | `data/features_merged_1_100.csv` | The analysis table with 100 songs and 31 columns |
-| `data/features_librosa_1_50.csv`, `data/features_librosa_51_100.csv` | Librosa features for each rank band. The original extraction script was removed |
-| `data/features_stem_1_100.csv`, `data/features_stem_1_100_clean.csv` | Demucs source shares and the cleaned table used before merging |
 | `data/songs_analysis.parquet` | Combined table with nearest songs from three perspectives, including the “Tell Me You Like Me” example |
-| `data/midi_pilot_check.csv` | The three MIDI pilot files each yielded a single Electric Piano track, so we set them aside for the instrument comparison |
-| `analysis.ipynb` | Submission notebook |
-| `analysis.html`, `index.html` | HTML copies of the notebook. Pages opens `index.html` |
-| `src/` | Extraction, merging, and validation code |
-| `plan.md` | Project schedule and submission requirements |
+| `analysis_en.ipynb` | English tutorial notebook |
+| `index.html` | HTML export of the English notebook. Pages opens this file |
 
-We keep the collected CSVs in the repository and show scaled values, distances, and cluster assignments in the notebook outputs.
-
-Use these commands to rebuild the merged table from the existing feature files. To recompute source shares from audio, use `src/extract_stem_proportions.py`.
-
-```bash
-python src/merge_and_validate_features.py
-python src/validate_stem_features.py
-python src/merge_stem_and_librosa.py
-```
-
-Recomputing highlights and MERT sequences from audio is a separate step. It requires `requirements-mert.txt` and local `audio/{melon_song_id}.mp3` files. Detection JSON and model caches stay local. The scripts are `src/extract_highlight_context.py`, `src/extract_mert_context.py`, and `src/preprocess_and_eda.py`.
+We keep the two tables the tutorial reads and show scaled values, distances, and cluster assignments in the notebook outputs.
 
 ## What belongs in the repository
 
-The repository holds numeric CSVs, the combined Parquet file, code, notebooks, HTML, and documentation. Audio, MIDI files, separated stems, model weights, and extraction caches stay outside Git. The team keeps its audio copies in [Google Drive](https://drive.google.com/drive/folders/1z-rfdb1jnYziGA6kTZAYu-e1DWyJVyDI), and `.gitignore` covers the local `audio/` directory.
+The public repository holds the English tutorial notebook, its HTML export, `requirements.txt`, and the two tables the notebook reads. Internal notes, extraction scripts, tests, intermediate data files, and the Korean notebooks stay local through `.gitignore`. Audio, MIDI files, separated stems, model weights, and extraction caches also stay outside Git. The team keeps its audio copies in [Google Drive](https://drive.google.com/drive/folders/1z-rfdb1jnYziGA6kTZAYu-e1DWyJVyDI), and `.gitignore` covers the local `audio/` directory.
 
 A push to `main` deploys the repository root to Pages through `.github/workflows/deploy-pages.yml`.
 
