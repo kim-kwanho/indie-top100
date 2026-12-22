@@ -1,10 +1,8 @@
 # Indie Chart, Lower-Ranked Songs That Sound Like the Top 50
 
-Soongsil University · AI Data Analysis and Practice (21501755) · Final Tutorial
+Soongsil University · AI Data Analysis and Practice Final Tutorial
 
-Kwanho Kim (20233122) and Jaechan Ju (20231820)
-
-Due December 21, 2026, at 16:00.
+Kwanho Kim and Jaechan Ju 
 
 We look at the 100 tracks on Melon's September 2026 monthly indie chart. The chart ranks tracks by a [music score](https://faqs2.melon.com/customer/faq/informFaq.htm?faqId=QUES20160825000007) made up of 40% streaming and 60% downloads. Tracks from earlier release years can appear on the chart. Hanroro's “We'll Fall in Love” ranked first, while “Reconcile” from the same album ranked 99th. That gap made us wonder how closely chart position tracks the way a song sounds.
 
